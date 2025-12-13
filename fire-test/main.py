@@ -1,30 +1,23 @@
-import sys
-import threading
+import multiprocessing
 import tkinter as tk
-from gui.app import SimulationApp
 from server.brain import TrafficBrain
+from gui.app import SimulationApp
 
-def run_server():
+def run_brain():
+    """Fonction exécutée dans le processus séparé pour démarrer le Brain IA."""
     brain = TrafficBrain()
     try:
-        brain.start()
+        brain.start()  # Démarrer la boucle du cerveau (écoute des métriques et décisions)
     except KeyboardInterrupt:
-        brain.stop()
-
-def run_client():
-    root = tk.Tk()
-    app = SimulationApp(root)
-    root.protocol("WM_DELETE_WINDOW", app.close)
-    root.mainloop()
+        brain.stop()   # Permet d'interrompre proprement le Brain si nécessaire
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "server":
-        run_server()
-    elif len(sys.argv) > 1 and sys.argv[1] == "client":
-        run_client()
-    else:
-        # Mode Dev "Tout en un" (Lance le server dans un thread pour tester facile)
-        print("Lancement mode DÉVELOPPEMENT (Server Thread + Client GUI)")
-        server_thread = threading.Thread(target=run_server, daemon=True)
-        server_thread.start()
-        run_client()
+    # Lancer le processus du Brain en arrière-plan
+    brain_process = multiprocessing.Process(target=run_brain, daemon=True)
+    brain_process.start()
+    # Démarrer l'interface graphique de simulation dans le processus principal
+    root = tk.Tk()
+    app = SimulationApp(root)
+    # Gestion de la fermeture de la fenêtre principale
+    root.protocol("WM_DELETE_WINDOW", app.close)
+    root.mainloop()
