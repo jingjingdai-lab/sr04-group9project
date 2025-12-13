@@ -152,7 +152,7 @@ Les tests ont été réalisés sur un ordinateur portable sous **Windows 11** av
 
 ---
 
-## 5. Simulation Smart City & Benchmark (`light-test`)
+## Simulation Smart City & Benchmark (`light-test`)
 
 Ce module est une simulation graphique complète développée en Python (Tkinter) qui permet de valider l'efficacité de l'algorithme de gestion de trafic avant le déploiement réel.
 
