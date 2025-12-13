@@ -152,6 +152,58 @@ Les tests ont été réalisés sur un ordinateur portable sous **Windows 11** av
 
 ---
 
+## 5. Simulation Smart City & Benchmark (`light-test`)
+
+Ce module est une simulation graphique complète développée en Python (Tkinter) qui permet de valider l'efficacité de l'algorithme de gestion de trafic avant le déploiement réel.
+
+Il compare en temps réel deux approches :
+1.  **Le modèle "Smart" (IA)** : Piloté par le module `brain.py` via MQTT, utilisant un système de score pondéré.
+2.  **Le modèle "Ghost" (Classique)** : Un cycle de feux fixe (timer) pour servir de référence (baseline).
+
+### Architecture du module
+
+Le code est structuré selon une logique IoT distribuée (simulant un déploiement réel) :
+
+```text
+light-test/
+│
+├── main.py              # Point d'entrée : lance l'interface et le processus IA en parallèle
+├── app.py               # Interface graphique (GUI) et boucle principale de simulation
+├── brain.py             # Cerveau décisionnel (IA) connecté via MQTT
+├── models.py            # Physique de la simulation (véhicules, piétons, règles de la route)
+├── renderer.py          # Moteur de rendu graphique (style Dashboard)
+└── iot/
+    └── mqtt_clients.py  # Clients MQTT encapsulés (CameraClient, LightClient)
+```
+
+### Description des composants
+
+* **`main.py`** : Lance le processus du cerveau (`brain.py`) et l'application graphique (`app.py`) simultanément via `multiprocessing` pour assurer que l'IA tourne indépendamment de l'affichage.
+* **`brain.py`** : Le cerveau décisionnel. Il s'abonne aux métriques des caméras virtuelles et calcule un score de priorité pour décider du changement de feu.
+    * Formule de décision : $Score = (Queue \times 1.0) + (Piétons \times 3.0) + (Attente \times 0.5)$.
+* **`app.py`** : Gère l'interface graphique. Elle simule les capteurs en envoyant des données via `CameraClient` et écoute les commandes via `LightClient`. Elle contient des sliders pour contrôler la densité du trafic en temps réel.
+* **`renderer.py`** : Dessine l'intersection, les véhicules et les piétons sur le canvas Tkinter.
+* **`mqtt_clients.py`** : Fournit les classes `CameraClient` (envoi de métriques) et `LightClient` (réception de commandes) qui communiquent via le broker MQTT local.
+
+### Fonctionnalités de la simulation
+
+* **Comparaison A/B** : Visualisation côte à côte des performances "Smart" vs "Ghost".
+* **Métriques Temps Réel** : Calcul du gain d'efficacité sur :
+    * Le temps d'attente total des véhicules.
+    * La longueur maximale des files d'attente.
+    * Le confort des piétons (temps d'attente avant traversée).
+* **Contrôle Dynamique** : Sliders permettant d'injecter plus ou moins de voitures et de piétons pendant l'exécution.
+* **Communication MQTT Réelle** : La simulation utilise un vrai broker MQTT (`localhost:1883`), garantissant que le protocole de communication est identique à celui du système réel.
+
+### Comment lancer la simulation
+
+Assurez-vous d'avoir un broker MQTT (Mosquitto) lancé localement, puis exécutez :
+
+```bash
+cd light-test
+python main.py
+```
+
 ## Licence
 Projet académique – Usage strictement pédagogique.  
 © 2025 UTC – Tous droits réservés.
